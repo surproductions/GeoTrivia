@@ -26,9 +26,13 @@ jobs:
           id=$(xcrun simctl list devices available | grep -m1 -E 'iPhone 1[5-9]' | grep -oE '[0-9A-F-]{36}')
           xcrun simctl boot "$id"; xcrun simctl bootstatus "$id"
           xcrun simctl install "$id" ios/build/Debug-iphonesimulator/GeoTrivia.app
-          xcrun simctl launch "$id" com.geotrivia.app
-          sleep 20
+          log="$PWD/app.log"; touch "$log"
+          xcrun simctl launch --stdout="$log" --stderr="$log" "$id" com.geotrivia.app
+          for i in $(seq 90); do grep -q "GeoTrivia" "$log" && break; sleep 2; done
+          sleep 5
+          cat "$log"
           xcrun simctl io "$id" screenshot simulator.png
+          grep -q "countries drawn: 197" "$log"
       - name: Package
         run: |
           app=ios/build/Release-iphoneos/GeoTrivia.app

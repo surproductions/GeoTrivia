@@ -5,15 +5,17 @@
 @font-face{font-family:"Barlow Condensed";font-weight:700;src:url(../fonts/barlow-condensed-latin-700.woff2);font-display:swap}
 @font-face{font-family:"Barlow Condensed";font-weight:700;src:url(../fonts/barlow-condensed-latin-ext-700.woff2);font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
 
-:root{color-scheme:light dark;
-  --sea:light-dark(#1d74a4,#0c3a55);--deep:light-dark(#145a82,#082a3f);--foam:#fff;
-  --card:light-dark(#fff,#11242f);--ink:light-dark(#0f222e,#edf4f7);--soft:light-dark(#516570,#a3b8c3);--line:light-dark(#cfdae0,#2c4552);
-  --blank:light-dark(#fbfaf4,#c9d5d6);--rest:light-dark(#5b9dc0,#1c5270);--edge:light-dark(#3b5a6b,#23404f);
-  --go:light-dark(#d3302a,#e2483f);--yes:light-dark(#1b7a43,#2f9a5c);--sun:#f8cf4c;
+:root{color-scheme:light;
+  --sea:#1d74a4;--deep:#145a82;--foam:#fff;
+  --card:#fff;--ink:#0f222e;--soft:#516570;--line:#cfdae0;
+  --blank:#fbfaf4;--rest:#5b9dc0;--edge:#3b5a6b;
+  --go:#d3302a;--yes:#1b7a43;--sun:#f8cf4c;
   --c0:#f3a1b6;--c1:#f8d25c;--c2:#8ecb8c;--c3:#f4a86d;--c4:#bba8de;
   --head:"Barlow Condensed","Arial Narrow",sans-serif;
   --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:max(16px,env(safe-area-inset-left,0px));--r:max(16px,env(safe-area-inset-right,0px))}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Plain media query rather than light-dark(), which needs iOS 17.5 */
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--sea:#0c3a55;--deep:#082a3f;--card:#11242f;--ink:#edf4f7;--soft:#a3b8c3;--line:#2c4552;--blank:#c9d5d6;--rest:#1c5270;--edge:#23404f;--go:#e2483f;--yes:#2f9a5c}}
+:root[data-theme=dark]{color-scheme:dark;--sea:#0c3a55;--deep:#082a3f;--card:#11242f;--ink:#edf4f7;--soft:#a3b8c3;--line:#2c4552;--blank:#c9d5d6;--rest:#1c5270;--edge:#23404f;--go:#e2483f;--yes:#2f9a5c}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%}

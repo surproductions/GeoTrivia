@@ -42,6 +42,22 @@ struct GameView: UIViewRepresentable {
             feedback.notificationOccurred(message.body as? String == "right" ? .success : .error)
         }
 
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            #if DEBUG // the build workflow waits for this line before publishing
+            webView.evaluateJavaScript("document.querySelectorAll('#preview path.c').length") { count, error in
+                NSLog("GeoTrivia loaded, countries drawn: \(count ?? "none") \(error.map { "\($0)" } ?? "")")
+            }
+            #endif
+        }
+
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+            NSLog("GeoTrivia failed: \(error)")
+        }
+
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+            NSLog("GeoTrivia failed: \(error)")
+        }
+
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
     }
 }
