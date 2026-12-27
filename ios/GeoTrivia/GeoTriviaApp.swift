@@ -44,8 +44,9 @@ struct GameView: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             #if DEBUG // the build workflow waits for this line before publishing
-            webView.evaluateJavaScript("document.querySelectorAll('#preview path.c').length") { count, error in
-                NSLog("GeoTrivia loaded, countries drawn: \(count ?? "none") \(error.map { "\($0)" } ?? "")")
+            let check = "localStorage.launches = 1 + +(localStorage.launches || 0); document.querySelectorAll('#preview path.c').length + ', launches saved: ' + localStorage.launches"
+            webView.evaluateJavaScript(check) { result, error in
+                NSLog("GeoTrivia loaded, countries drawn: \(result ?? "none") \(error.map { "\($0)" } ?? "")")
             }
             #endif
         }

@@ -8,7 +8,7 @@ Geography games that run in a browser or as an iOS app, fully offline.
 
 ## Run it
 
-Open `web/index.html`, or `npm start` and visit http://localhost:8080. There is no build step.
+`npm start`, then visit http://localhost:8080. There is no build step. Opening `web/index.html` directly also works, but some browsers don't reliably keep best times for local files.
 
 ## iOS
 
