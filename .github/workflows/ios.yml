@@ -1,0 +1,43 @@
+name: iOS app
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['web/**', 'ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: ios-release
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test test/*.test.cjs
+      - name: Build
+        run: |
+          xcodebuild -version
+          xcodebuild -project ios/GeoTrivia.xcodeproj -target GeoTrivia -configuration Release -sdk iphoneos \
+            SYMROOT="$PWD/ios/build" CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO build
+      - name: Start it in the simulator
+        run: |
+          xcodebuild -project ios/GeoTrivia.xcodeproj -target GeoTrivia -configuration Debug -sdk iphonesimulator \
+            SYMROOT="$PWD/ios/build" CODE_SIGNING_ALLOWED=NO build -quiet
+          id=$(xcrun simctl list devices available | grep -m1 -E 'iPhone 1[5-9]' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id"
+          xcrun simctl install "$id" ios/build/Debug-iphonesimulator/GeoTrivia.app
+          xcrun simctl launch "$id" com.geotrivia.app
+          sleep 20
+          xcrun simctl io "$id" screenshot simulator.png
+      - name: Package
+        run: |
+          app=ios/build/Release-iphoneos/GeoTrivia.app
+          test -f "$app/web/index.html" && test -f "$app/Assets.car" && test -x "$app/GeoTrivia"
+          mkdir Payload && cp -R "$app" Payload/ && zip -qry GeoTrivia.ipa Payload
+      - name: Publish download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-latest --cleanup-tag --yes || true
+          gh release create ios-latest GeoTrivia.ipa simulator.png --target "$GITHUB_SHA" --title "GeoTrivia for iOS, build ${{ github.run_number }}" \
+            --notes "Unsigned build. iOS only installs signed apps: open GeoTrivia.ipa in Sideloadly or AltStore, which sign it with your Apple ID, or open ios/GeoTrivia.xcodeproj in Xcode and press Run."

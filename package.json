@@ -1,0 +1,21 @@
+{
+  "name": "geotrivia",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Geography games: fill in a blank world map against the clock, or answer multiple-choice trivia.",
+  "scripts": {
+    "start": "npx --yes http-server web -p 8080 -c-1",
+    "data": "node scripts/build-data.mjs",
+    "test": "node --test test/*.test.cjs"
+  },
+  "devDependencies": {
+    "@fontsource/barlow": "^6.0.1",
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "d3-geo": "^3.1.2",
+    "flag-icons": "^7.10.0",
+    "sharp": "^0.35.6",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2",
+    "world-countries": "^5.1.0"
+  }
+}
