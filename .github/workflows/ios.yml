@@ -6,7 +6,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: ios-release
+concurrency:
+  group: ios-release
+  cancel-in-progress: true
 jobs:
   ipa:
     runs-on: macos-15
@@ -22,22 +24,30 @@ jobs:
       - name: Start it in the simulator
         run: |
           xcodebuild -project ios/GeoTrivia.xcodeproj -target GeoTrivia -configuration Debug -sdk iphonesimulator \
-            SYMROOT="$PWD/ios/build" CODE_SIGNING_ALLOWED=NO build -quiet
+            SYMROOT="$PWD/ios/build" CODE_SIGN_IDENTITY=- build -quiet
           id=$(xcrun simctl list devices available | grep -m1 -E 'iPhone 1[5-9]' | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id"
+          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" >/dev/null
           xcrun simctl install "$id" ios/build/Debug-iphonesimulator/GeoTrivia.app
-          log="$PWD/app.log"; touch "$log"
-          xcrun simctl launch --stdout="$log" --stderr="$log" "$id" com.geotrivia.app
-          for i in $(seq 90); do grep -q "GeoTrivia" "$log" && break; sleep 2; done
-          sleep 5
-          cat "$log"
-          xcrun simctl io "$id" screenshot simulator.png
-          grep -q "countries drawn: 197" "$log"
-          # Best times must survive closing the app
-          xcrun simctl terminate "$id" com.geotrivia.app; sleep 2
-          xcrun simctl launch --stdout="$log.2" --stderr="$log.2" "$id" com.geotrivia.app
-          for i in $(seq 30); do grep -q "GeoTrivia" "$log.2" && break; sleep 2; done
-          cat "$log.2"; grep -q "launches saved: 2" "$log.2"
+          mkdir -p shots
+          # Launch twice: the game must draw, and saved results must survive closing the app.
+          for run in 1 2; do
+            xcrun simctl spawn "$id" log stream --style compact --predicate 'process == "GeoTrivia" OR process BEGINSWITH "com.apple.WebKit"' > "shots/device$run.log" & stream=$!
+            sleep 3
+            xcrun simctl launch "$id" com.geotrivia.app
+            for i in $(seq 40); do
+              grep -q "launches saved: $run" "shots/device$run.log" && break
+              [ $((i % 10)) = 0 ] && xcrun simctl io "$id" screenshot "shots/run$run-$i.png"
+              sleep 3
+            done
+            sleep 4; xcrun simctl io "$id" screenshot "shots/run$run.png"
+            kill $stream; grep "GeoTrivia: " "shots/device$run.log" || true
+            grep -q "countries drawn: 197, launches saved: $run" "shots/device$run.log"
+            xcrun simctl terminate "$id" com.geotrivia.app; sleep 2
+          done
+          cp shots/run2.png simulator.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: simulator, path: shots }
       - name: Package
         run: |
           app=ios/build/Release-iphoneos/GeoTrivia.app
