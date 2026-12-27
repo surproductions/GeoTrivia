@@ -29,6 +29,9 @@ struct GameView: UIViewRepresentable {
         view.scrollView.contentInsetAdjustmentBehavior = .never
         view.scrollView.isScrollEnabled = false
         view.navigationDelegate = context.coordinator
+        #if DEBUG
+        NSLog("GeoTrivia: starting")
+        #endif
         view.load(URLRequest(url: URL(string: "geotrivia://app/index.html")!))
         return view
     }

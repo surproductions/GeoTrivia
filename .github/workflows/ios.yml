@@ -45,9 +45,12 @@ jobs:
             xcrun simctl terminate "$id" com.geotrivia.app; sleep 2
           done
           cp shots/run2.png simulator.png
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: simulator, path: shots }
+      - name: Show what happened
+        if: failure()
+        run: |
+          for f in shots/*.log; do echo "== $f"; wc -l "$f"; grep -vE "^Filtering|^Timestamp" "$f" | cut -c1-260 | head -90; done
+          ls ~/Library/Logs/DiagnosticReports | tail; ls shots
+          for f in shots/run1.png; do sips -s format jpeg -s formatOptions 40 -Z 500 "$f" --out s.jpg >/dev/null; echo "JPEG:$(base64 -i s.jpg | tr -d '\n')"; done
       - name: Package
         run: |
           app=ios/build/Release-iphoneos/GeoTrivia.app
